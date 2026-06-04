@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_primary">#0D0D0D</color>
+    <color name="bg_secondary">#1A1A1A</color>
+    <color name="bg_card">#222222</color>
+    <color name="bg_card2">#2A2A2A</color>
+
+    <color name="accent_primary">#FF6B00</color>
+    <color name="accent_secondary">#FF9A3C</color>
+    <color name="accent_light">#FFB347</color>
+
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#AAAAAA</color>
+    <color name="text_hint">#666666</color>
+
+    <color name="cat_gasolina">#FF6B00</color>
+    <color name="cat_aceite">#FFD700</color>
+    <color name="cat_llantas">#00BCD4</color>
+    <color name="cat_reparacion">#F44336</color>
+    <color name="cat_lavado">#4CAF50</color>
+    <color name="cat_soat">#9C27B0</color>
+    <color name="cat_tecnicomecanica">#2196F3</color>
+    <color name="cat_otro">#607D8B</color>
+
+    <color name="success">#4CAF50</color>
+    <color name="warning">#FFC107</color>
+    <color name="error">#F44336</color>
+    <color name="divider">#333333</color>
+</resources>

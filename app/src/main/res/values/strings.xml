@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GastosVehículo</string>
+    <string name="inicio">Inicio</string>
+    <string name="vehiculos">Vehículos</string>
+    <string name="historial">Historial</string>
+    <string name="estadisticas">Estadísticas</string>
+    <string name="agregar_gasto">Agregar Gasto</string>
+    <string name="agregar_vehiculo">Agregar Vehículo</string>
+    <string name="sin_vehiculos">No tienes vehículos registrados</string>
+    <string name="sin_gastos">No hay gastos registrados</string>
+    <string name="guardar">Guardar</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="eliminar">Eliminar</string>
+    <string name="nombre_vehiculo">Nombre del vehículo</string>
+    <string name="placa">Placa</string>
+    <string name="tipo_vehiculo">Tipo de vehículo</string>
+    <string name="carro">Carro</string>
+    <string name="moto">Moto</string>
+    <string name="categoria">Categoría</string>
+    <string name="monto">Monto ($)</string>
+    <string name="fecha">Fecha</string>
+    <string name="notas">Notas (opcional)</string>
+    <string name="kilometraje">Kilometraje (opcional)</string>
+</resources>
