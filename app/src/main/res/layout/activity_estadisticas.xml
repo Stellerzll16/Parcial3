@@ -12,6 +12,7 @@
         android:orientation="vertical"
         android:padding="20dp">
 
+        <!-- Toolbar -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -39,20 +40,44 @@
                 android:layout_marginStart="12dp"/>
         </LinearLayout>
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent"
+        <!-- Selector vehículo -->
+        <TextView
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="20dp"
-            style="@style/Input.Dark"
-            android:hint="Seleccionar vehículo">
-            <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                android:id="@+id/spinner_vehiculo"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="@color/text_primary"
-                android:inputType="none"/>
-        </com.google.android.material.textfield.TextInputLayout>
+            android:text="Vehículo"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp"
+            android:layout_marginBottom="8dp"/>
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:orientation="horizontal"
+            android:background="@drawable/bg_card_dark"
+            android:layout_marginBottom="20dp"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="16dp">
+
+            <TextView
+                android:id="@+id/tv_vehiculo_seleccionado"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Seleccionar..."
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"/>
+
+            <Button
+                android:id="@+id/btn_seleccionar_vehiculo"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:text="Cambiar"
+                android:textColor="@color/accent_primary"
+                android:textSize="13sp"
+                style="@style/Widget.MaterialComponents.Button.TextButton"/>
+        </LinearLayout>
+
+        <!-- Cards resumen -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -121,9 +146,9 @@
                         android:layout_marginTop="4dp"/>
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
-
         </LinearLayout>
 
+        <!-- Card categoría mayor -->
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -167,6 +192,7 @@
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
+        <!-- Gráfica -->
         <androidx.cardview.widget.CardView
             android:id="@+id/card_chart"
             android:layout_width="match_parent"

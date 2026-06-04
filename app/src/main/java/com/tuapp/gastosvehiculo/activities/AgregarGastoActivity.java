@@ -1,14 +1,14 @@
 package com.tuapp.gastosvehiculo.activities;
 
+import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.widget.ArrayAdapter;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.google.android.material.textfield.TextInputEditText;
 import com.tuapp.gastosvehiculo.R;
 import com.tuapp.gastosvehiculo.database.DatabaseHelper;
@@ -23,27 +23,28 @@ import java.util.Locale;
 public class AgregarGastoActivity extends AppCompatActivity {
 
     private TextInputEditText etMonto, etFecha, etNotas, etKilometraje;
-    private MaterialAutoCompleteTextView spinnerVehiculo, spinnerCategoria;
+    private TextView tvVehiculoSeleccionado, tvCategoriaSeleccionada;
     private DatabaseHelper db;
     private List<Vehiculo> vehiculos;
     private Calendar calendario;
+    private int vehiculoIndex = 0;
+    private String categoriaSeleccionada = Gasto.CAT_GASOLINA;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_agregar_gasto);
 
-        db               = DatabaseHelper.getInstance(this);
-        etMonto          = findViewById(R.id.et_monto);
-        etFecha          = findViewById(R.id.et_fecha);
-        etNotas          = findViewById(R.id.et_notas);
-        etKilometraje    = findViewById(R.id.et_kilometraje);
-        spinnerVehiculo  = findViewById(R.id.spinner_vehiculo);
-        spinnerCategoria = findViewById(R.id.spinner_categoria);
+        db                      = DatabaseHelper.getInstance(this);
+        etMonto                 = findViewById(R.id.et_monto);
+        etFecha                 = findViewById(R.id.et_fecha);
+        etNotas                 = findViewById(R.id.et_notas);
+        etKilometraje           = findViewById(R.id.et_kilometraje);
+        tvVehiculoSeleccionado  = findViewById(R.id.tv_vehiculo_seleccionado);
+        tvCategoriaSeleccionada = findViewById(R.id.tv_categoria_seleccionada);
 
         calendario = Calendar.getInstance();
         actualizarFecha();
-
         etFecha.setOnClickListener(v -> mostrarDatePicker());
         etFecha.setFocusable(false);
 
@@ -55,31 +56,57 @@ public class AgregarGastoActivity extends AppCompatActivity {
             return;
         }
 
-        String[] nombresVehiculos = new String[vehiculos.size()];
-        for (int i = 0; i < vehiculos.size(); i++) {
-            nombresVehiculos[i] = vehiculos.get(i).getEmoji() +
-                    " " + vehiculos.get(i).getNombre();
-        }
+        // Mostrar primer vehículo por defecto
+        tvVehiculoSeleccionado.setText(
+                vehiculos.get(0).getEmoji() + " " + vehiculos.get(0).getNombre());
 
-        ArrayAdapter<String> vehAdapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_dropdown_item_1line, nombresVehiculos);
-        spinnerVehiculo.setAdapter(vehAdapter);
-        spinnerVehiculo.setText(nombresVehiculos[0], false);
-
-        ArrayAdapter<String> catAdapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_dropdown_item_1line, Gasto.CATEGORIAS);
-        spinnerCategoria.setAdapter(catAdapter);
-        spinnerCategoria.setText(Gasto.CAT_GASOLINA, false);
-
+        // Si viene con vehiculo_id preseleccionado
         int preselId = getIntent().getIntExtra("vehiculo_id", -1);
         if (preselId != -1) {
             for (int i = 0; i < vehiculos.size(); i++) {
                 if (vehiculos.get(i).getId() == preselId) {
-                    spinnerVehiculo.setText(nombresVehiculos[i], false);
+                    vehiculoIndex = i;
+                    tvVehiculoSeleccionado.setText(
+                            vehiculos.get(i).getEmoji() + " " + vehiculos.get(i).getNombre());
                     break;
                 }
             }
         }
+
+        // Categoría por defecto
+        tvCategoriaSeleccionada.setText("⛽ " + Gasto.CAT_GASOLINA);
+
+        // Selector vehículo
+        findViewById(R.id.btn_seleccionar_vehiculo).setOnClickListener(v -> {
+            String[] nombres = new String[vehiculos.size()];
+            for (int i = 0; i < vehiculos.size(); i++) {
+                nombres[i] = vehiculos.get(i).getEmoji() + " " + vehiculos.get(i).getNombre();
+            }
+            new AlertDialog.Builder(this)
+                    .setTitle("Selecciona el vehículo")
+                    .setItems(nombres, (dialog, which) -> {
+                        vehiculoIndex = which;
+                        tvVehiculoSeleccionado.setText(nombres[which]);
+                    })
+                    .show();
+        });
+
+        // Selector categoría
+        findViewById(R.id.btn_seleccionar_categoria).setOnClickListener(v -> {
+            String[] categoriasConEmoji = new String[Gasto.CATEGORIAS.length];
+            for (int i = 0; i < Gasto.CATEGORIAS.length; i++) {
+                Gasto temp = new Gasto();
+                temp.setCategoria(Gasto.CATEGORIAS[i]);
+                categoriasConEmoji[i] = temp.getEmojiCategoria() + " " + Gasto.CATEGORIAS[i];
+            }
+            new AlertDialog.Builder(this)
+                    .setTitle("Selecciona la categoría")
+                    .setItems(categoriasConEmoji, (dialog, which) -> {
+                        categoriaSeleccionada = Gasto.CATEGORIAS[which];
+                        tvCategoriaSeleccionada.setText(categoriasConEmoji[which]);
+                    })
+                    .show();
+        });
 
         findViewById(R.id.btn_guardar).setOnClickListener(v -> guardarGasto());
         findViewById(R.id.btn_cancelar).setOnClickListener(v -> finish());
@@ -118,33 +145,23 @@ public class AgregarGastoActivity extends AppCompatActivity {
             return;
         }
 
-        String vehTexto = spinnerVehiculo.getText().toString();
-        int vehIndex = 0;
-        for (int i = 0; i < vehiculos.size(); i++) {
-            String nombre = vehiculos.get(i).getEmoji() + " " +
-                    vehiculos.get(i).getNombre();
-            if (nombre.equals(vehTexto)) { vehIndex = i; break; }
-        }
-        int vehiculoId = vehiculos.get(vehIndex).getId();
-
-        String fecha    = etFecha.getText() != null ?
+        int vehiculoId = vehiculos.get(vehiculoIndex).getId();
+        String fecha   = etFecha.getText() != null ?
                 etFecha.getText().toString().trim() : "";
-        String categoria = spinnerCategoria.getText().toString();
-        String notas    = etNotas.getText() != null ?
+        String notas   = etNotas.getText() != null ?
                 etNotas.getText().toString().trim() : "";
-        String kmStr    = etKilometraje.getText() != null ?
+        String kmStr   = etKilometraje.getText() != null ?
                 etKilometraje.getText().toString().trim() : "0";
 
         int km = 0;
         try { km = Integer.parseInt(kmStr); } catch (NumberFormatException ignored) {}
 
-        Gasto g = new Gasto(vehiculoId, categoria, monto, fecha, notas, km);
+        Gasto g = new Gasto(vehiculoId, categoriaSeleccionada, monto, fecha, notas, km);
         long id = db.insertarGasto(g);
 
         if (id > 0) {
             Toast.makeText(this, "Gasto guardado ✓", Toast.LENGTH_SHORT).show();
             finish();
-            overridePendingTransition(android.R.anim.fade_in, R.anim.slide_up);
         } else {
             Toast.makeText(this, "Error al guardar", Toast.LENGTH_SHORT).show();
         }
